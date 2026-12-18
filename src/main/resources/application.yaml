@@ -1,18 +1,19 @@
+# 공통 설정
 spring:
   application:
     name: discodeit
+  # 서블릿 관련 설정입니다. 서블릿은 서블릿 컨테이너에서 실행되고 생명 주기가 관리되며
+  # 클라이언트의 요청을 처리하고 응답을 작성하는 자바 프로그램입니다.
   servlet:
+    # 서블릿 컨테이너는 Multipart 요청을 처리합니다(요청의 파싱, 파일 크기검사, 임시 저장등)
     multipart:
       maxFileSize: 10MB # 파일 하나의 최대 크기
       maxRequestSize: 30MB  # 한 번에 최대 업로드 가능 용량
-  datasource:
-    driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5432/discodeit
-    username: discodeit_user
-    password: discodeit1234
   jpa:
     hibernate:
-      ddl-auto: validate
+      # 애플리케이션 시작시, Hibernate가 DB 스키마를 어떻게 관리할 지 결정합니다.
+      # 엔티티와 DB 스키마의 일치 여부를 검사합니다.
+      ddl-auto: validate # 일치하지 않으면 애플리케이션 시작에 실패합니다.
     properties:
       hibernate:
         format_sql: true
