@@ -1,15 +1,15 @@
 # 운영 환경 설정
 spring:
-  # DB 연결 정보
-  datasource:
-    driver-class-name: org.postgresql.Driver
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    # DB 연결 정보
+    datasource:
+        driver-class-name: org.postgresql.Driver
+        url: ${DB_URL}
+        username: ${DB_USERNAME}
+        password: ${DB_PASSWORD}
 
 logging:
-  level:
-    com.sprint.mission.discodeit: info
+    level:
+        com.sprint.mission.discodeit: info
 
 server:
-  port: ${SERVER_PORT}
+    port: ${SERVER_PORT}
