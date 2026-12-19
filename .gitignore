@@ -40,3 +40,7 @@ bin/
 
 ### Discodeit ###
 .discodeit
+
+### Personal notes ###
+/memo/
+/memo-archive/
