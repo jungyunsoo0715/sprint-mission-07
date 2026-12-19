@@ -64,7 +64,7 @@ public class BasicUserService implements UserService {
                             contentType);
                     binaryContentRepository.save(binaryContent);
                     binaryContentStorage.put(binaryContent.getId(), bytes);
-                    log.debug("프로필 이미지 저장 완료");
+                    log.debug("프로필 이미지 저장 완료 - binaryContentId={}", binaryContent.getId());
                     return binaryContent;
                 })
                 .orElse(null);
@@ -127,7 +127,7 @@ public class BasicUserService implements UserService {
                             contentType);
                     binaryContentRepository.save(binaryContent);
                     binaryContentStorage.put(binaryContent.getId(), bytes);
-                    log.debug("프로필 이미지 저장 완료");
+                    log.debug("프로필 이미지 저장 완료 - binaryContentId={}", binaryContent.getId());
                     return binaryContent;
                 })
                 .orElse(null);

@@ -56,7 +56,7 @@ public class UserController implements UserApi {
         Optional<BinaryContentCreateRequest> profileRequest = Optional.ofNullable(profile)
                 .flatMap(this::resolveProfileRequest);
         UserDto createdUser = userService.create(userCreateRequest, profileRequest);
-        log.debug("사용자 생성 응답 준비 - status=201");
+        log.debug("사용자 생성 응답 준비 - userId={}, status=201", createdUser.id());
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(createdUser);

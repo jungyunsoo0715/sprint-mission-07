@@ -73,7 +73,7 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
             return Files.newInputStream(filePath);
         } catch (IOException e) {
             // e.printStackTrace();
-            log.error("파일 열  실패 - binaryContentId={}", binaryContentId, e);
+            log.error("파일 열기 실패 - binaryContentId={}", binaryContentId, e);
             throw new RuntimeException(e);
         }
     }
