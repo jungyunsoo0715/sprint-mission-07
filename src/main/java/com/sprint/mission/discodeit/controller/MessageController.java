@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
@@ -35,6 +36,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/messages")
+@Slf4j
 public class MessageController implements MessageApi {
 
     private final MessageService messageService;
@@ -44,6 +46,7 @@ public class MessageController implements MessageApi {
             @RequestPart("messageCreateRequest") MessageCreateRequest messageCreateRequest,
             @RequestPart(value = "attachments", required = false) List<MultipartFile> attachments
     ) {
+        log.debug("메시지 생성 요청 수신");
         List<BinaryContentCreateRequest> attachmentRequests = Optional.ofNullable(attachments)
                 .map(files -> files.stream()
                         .map(file -> {
@@ -60,6 +63,7 @@ public class MessageController implements MessageApi {
                         .toList())
                 .orElse(new ArrayList<>());
         MessageDto createdMessage = messageService.create(messageCreateRequest, attachmentRequests);
+        log.debug("메시지 생성 응답 준비 - messageId={}, status=201", createdMessage.id());
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(createdMessage);
@@ -68,7 +72,9 @@ public class MessageController implements MessageApi {
     @PatchMapping(path = "{messageId}")
     public ResponseEntity<MessageDto> update(@PathVariable("messageId") UUID messageId,
             @RequestBody MessageUpdateRequest request) {
+        log.debug("메시지 수정 요청 수신 - messageId={}", messageId);
         MessageDto updatedMessage = messageService.update(messageId, request);
+        log.debug("메시지 수정 응답 준비 - messageId={}, status=200", messageId);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(updatedMessage);
@@ -76,7 +82,9 @@ public class MessageController implements MessageApi {
 
     @DeleteMapping(path = "{messageId}")
     public ResponseEntity<Void> delete(@PathVariable("messageId") UUID messageId) {
+        log.debug("메시지 삭제 요청 수신 - messageId={}", messageId);
         messageService.delete(messageId);
+        log.debug("메시지 삭제 응답 준비 - messageId={}, status=204", messageId);
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT)
                 .build();
