@@ -17,93 +17,109 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
 @Service
+@Slf4j
 public class BasicChannelService implements ChannelService {
 
-  private final ChannelRepository channelRepository;
-  //
-  private final ReadStatusRepository readStatusRepository;
-  private final MessageRepository messageRepository;
-  private final UserRepository userRepository;
-  private final ChannelMapper channelMapper;
+    private final ChannelRepository channelRepository;
+    //
+    private final ReadStatusRepository readStatusRepository;
+    private final MessageRepository messageRepository;
+    private final UserRepository userRepository;
+    private final ChannelMapper channelMapper;
 
-  @Transactional
-  @Override
-  public ChannelDto create(PublicChannelCreateRequest request) {
-    String name = request.name();
-    String description = request.description();
-    Channel channel = new Channel(ChannelType.PUBLIC, name, description);
+    @Transactional
+    @Override
+    public ChannelDto create(PublicChannelCreateRequest request) {
+        log.debug("퍼블릭 채널 생성 메서드 진입");
+        String name = request.name();
+        String description = request.description();
+        Channel channel = new Channel(ChannelType.PUBLIC, name, description);
 
-    channelRepository.save(channel);
-    return channelMapper.toDto(channel);
-  }
-
-  @Transactional
-  @Override
-  public ChannelDto create(PrivateChannelCreateRequest request) {
-    Channel channel = new Channel(ChannelType.PRIVATE, null, null);
-    channelRepository.save(channel);
-
-    List<ReadStatus> readStatuses = userRepository.findAllById(request.participantIds()).stream()
-        .map(user -> new ReadStatus(user, channel, channel.getCreatedAt()))
-        .toList();
-    readStatusRepository.saveAll(readStatuses);
-
-    return channelMapper.toDto(channel);
-  }
-
-  @Transactional(readOnly = true)
-  @Override
-  public ChannelDto find(UUID channelId) {
-    return channelRepository.findById(channelId)
-        .map(channelMapper::toDto)
-        .orElseThrow(
-            () -> new NoSuchElementException("Channel with id " + channelId + " not found"));
-  }
-
-  @Transactional(readOnly = true)
-  @Override
-  public List<ChannelDto> findAllByUserId(UUID userId) {
-    List<UUID> mySubscribedChannelIds = readStatusRepository.findAllByUserId(userId).stream()
-        .map(ReadStatus::getChannel)
-        .map(Channel::getId)
-        .toList();
-
-    return channelRepository.findAllByTypeOrIdIn(ChannelType.PUBLIC, mySubscribedChannelIds)
-        .stream()
-        .map(channelMapper::toDto)
-        .toList();
-  }
-
-  @Transactional
-  @Override
-  public ChannelDto update(UUID channelId, PublicChannelUpdateRequest request) {
-    String newName = request.newName();
-    String newDescription = request.newDescription();
-    Channel channel = channelRepository.findById(channelId)
-        .orElseThrow(
-            () -> new NoSuchElementException("Channel with id " + channelId + " not found"));
-    if (channel.getType().equals(ChannelType.PRIVATE)) {
-      throw new IllegalArgumentException("Private channel cannot be updated");
-    }
-    channel.update(newName, newDescription);
-    return channelMapper.toDto(channel);
-  }
-
-  @Transactional
-  @Override
-  public void delete(UUID channelId) {
-    if (!channelRepository.existsById(channelId)) {
-      throw new NoSuchElementException("Channel with id " + channelId + " not found");
+        channelRepository.save(channel);
+        log.info("퍼블릭 채널 생성 완료 - channelId={}", channel.getId());
+        return channelMapper.toDto(channel);
     }
 
-    messageRepository.deleteAllByChannelId(channelId);
-    readStatusRepository.deleteAllByChannelId(channelId);
+    @Transactional
+    @Override
+    public ChannelDto create(PrivateChannelCreateRequest request) {
+        log.debug("프라이빗 채널 생성 메서드 진입");
+        Channel channel = new Channel(ChannelType.PRIVATE, null, null);
+        channelRepository.save(channel);
 
-    channelRepository.deleteById(channelId);
-  }
+        List<ReadStatus> readStatuses = userRepository.findAllById(request.participantIds()).stream()
+                .map(user -> new ReadStatus(user, channel, channel.getCreatedAt()))
+                .toList();
+        readStatusRepository.saveAll(readStatuses);
+        log.info("프라이빗 채널 생성 완료 - channelId={}", channel.getId());
+        return channelMapper.toDto(channel);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public ChannelDto find(UUID channelId) {
+        return channelRepository.findById(channelId)
+                .map(channelMapper::toDto)
+                .orElseThrow(
+                        () -> new NoSuchElementException("Channel with id " + channelId + " not found"));
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<ChannelDto> findAllByUserId(UUID userId) {
+        List<UUID> mySubscribedChannelIds = readStatusRepository.findAllByUserId(userId).stream()
+                .map(ReadStatus::getChannel)
+                .map(Channel::getId)
+                .toList();
+
+        return channelRepository.findAllByTypeOrIdIn(ChannelType.PUBLIC, mySubscribedChannelIds)
+                .stream()
+                .map(channelMapper::toDto)
+                .toList();
+    }
+
+    @Transactional
+    @Override
+    public ChannelDto update(UUID channelId, PublicChannelUpdateRequest request) {
+        log.debug("채널 수정 메서드 진입");
+        String newName = request.newName();
+        String newDescription = request.newDescription();
+        Channel channel = channelRepository.findById(channelId)
+                .orElseThrow(
+                        () -> {
+                            log.info("채널 수정 거절: 존재하지 않는 채널 - channelId={}", channelId);
+                            return new NoSuchElementException("Channel with id " + channelId + " not found");
+                        }
+                );
+        if (channel.getType().equals(ChannelType.PRIVATE)) {
+            log.info("채널 수정 거절: 프라이빗 채널은 수정 불가능 - channelId={}", channelId);
+            throw new IllegalArgumentException("Private channel cannot be updated");
+        }
+        channel.update(newName, newDescription);
+        log.info("퍼블릭 채널 수정 완료 - channelId={}", channelId);
+        return channelMapper.toDto(channel);
+    }
+
+    @Transactional
+    @Override
+    public void delete(UUID channelId) {
+        log.debug("채널 삭제 메서드 진입");
+
+        if (!channelRepository.existsById(channelId)) {
+            log.info("채널 삭제 거절: 존재하지 않는 채널 - channelId={}", channelId);
+            throw new NoSuchElementException("Channel with id " + channelId + " not found");
+        }
+
+        messageRepository.deleteAllByChannelId(channelId);
+        readStatusRepository.deleteAllByChannelId(channelId);
+
+        channelRepository.deleteById(channelId);
+        log.info("채널 삭제 완료 - channelId={}", channelId);
+    }
 }
