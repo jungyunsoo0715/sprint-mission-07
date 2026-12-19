@@ -7,5 +7,9 @@ spring:
     # 개발 환경이라도 DB Password는 환경 변수로 관리하는 것이 좋습니다.
     password: ${DB_PASSWORD}
 
+logging:
+  level:
+    com.sprint.mission.discodeit: debug
+
 server:
   port: 8080

@@ -25,6 +25,9 @@ spring:
 
 logging:
   level:
+    # 스프링의 기본 로깅 레벨은 info이므로 따로 명시하지 않아도 됩니다.
+    root: info
+    # SQL 관련 로깅 레벨
     # Hibernate가 실행하는 SQL문을 로그로 출력합니다.
     org.hibernate.SQL: debug
     # SQL문의 ?에 어떤 값이 들어가는지 로그로 출력합니다.

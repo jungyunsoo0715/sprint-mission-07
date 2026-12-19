@@ -7,5 +7,9 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
+logging:
+  level:
+    com.sprint.mission.discodeit: info
+
 server:
   port: ${SERVER_PORT}
