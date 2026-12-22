@@ -103,7 +103,20 @@ IntelliJ IDEA와 터미널 중 한 가지 방법을 선택합니다. 실제 비�
 - 브라우저에서 [Discodeit](http://localhost:8080)을 열어 화면이 표시되는지 확인합니다.
 - 스키마 검증 오류가 발생하면 접속한 데이터베이스가 `discodeit`인지 확인한 뒤 2단계의 테이블 목록과 비교합니다.
 
+### 5. Actuator로 서버 상태 확인
+
+개발 서버를 실행한 뒤 아래 주소를 브라우저에서 엽니다.
+
+| 주소 | 확인할 내용 |
+| --- | --- |
+| [health](http://localhost:8080/actuator/health) | 서버와 DB가 정상일 때 `status`가 `UP`인지 확인합니다. |
+| [info](http://localhost:8080/actuator/info) | `build`의 이름과 버전, Java와 Spring Boot 버전, 데이터소스·JPA·저장소·업로드 설정을 확인합니다. |
+| [metrics](http://localhost:8080/actuator/metrics) | 지표 목록에서 `jvm.memory.used`를 찾고 [메모리 사용량](http://localhost:8080/actuator/metrics/jvm.memory.used)을 조회합니다. |
+| [loggers](http://localhost:8080/actuator/loggers) | `com.sprint.mission.discodeit`의 `effectiveLevel`이 개발 환경에서 `DEBUG`, 운영 환경에서 `INFO`인지 확인합니다. |
+
 ## 운영 환경에서 확인할 사항
+
+Actuator는 읽기 전용이며 별도 인증을 적용하지 않았습니다. DB 주소와 저장 경로, 로거 목록이 보이므로 배포 전 관리 경로(`/actuator`, `/actuator/**`)에 접근할 수 있는 대상을 제한합니다.
 
 공통 설정은 SQL과 바인딩 값을 로그에 출력합니다. 운영 환경에서는 민감한 값이 기록되지 않도록 로그 수준을 조정합니다.
 업로드한 파일은 기본적으로 실행 디렉터리의 `.discodeit/storage`에 저장하므로 배포 후에도 파일이 유지되는지 확인합니다.
