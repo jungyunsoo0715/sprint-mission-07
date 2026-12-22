@@ -1,4 +1,9 @@
 package com.sprint.mission.discodeit.exception.auth;
 
-public class InvalidCredentialsException {
+import com.sprint.mission.discodeit.exception.ErrorCode;
+
+public class InvalidCredentialsException extends AuthException {
+    public InvalidCredentialsException() {
+        super(ErrorCode.INVALID_CREDENTIALS);
+    }
 }
