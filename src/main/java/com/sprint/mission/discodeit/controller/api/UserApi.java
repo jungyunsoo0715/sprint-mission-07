@@ -30,7 +30,9 @@ public interface UserApi {
                     content = @Content(schema = @Schema(implementation = UserDto.class))
             ),
             @ApiResponse(
-                    responseCode = "400", description = "같은 email 또는 username를 사용하는 User가 이미 존재함",
+                    responseCode = "400",
+                    description = "이메일 또는 사용자 이름 중복(`DUPLICATE_USER`) 또는 요청 검증 실패(`BAD_REQUEST`). "
+                            + "검증 실패 시 `details`에 필드별 오류 메시지 목록을 반환함",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             ),
     })
@@ -56,7 +58,9 @@ public interface UserApi {
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             ),
             @ApiResponse(
-                    responseCode = "400", description = "같은 email 또는 username를 사용하는 User가 이미 존재함",
+                    responseCode = "400",
+                    description = "이메일 또는 사용자 이름 중복(`DUPLICATE_USER`) 또는 요청 검증 실패(`BAD_REQUEST`). "
+                            + "검증 실패 시 `details`에 필드별 오류 메시지 목록을 반환함",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             )
     })
@@ -96,6 +100,10 @@ public interface UserApi {
             @ApiResponse(
                     responseCode = "200", description = "User 온라인 상태가 성공적으로 업데이트됨",
                     content = @Content(schema = @Schema(implementation = UserStatusDto.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400", description = "요청 검증 실패(`BAD_REQUEST`). `details`에 필드별 오류 메시지 목록을 반환함",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             ),
             @ApiResponse(
                     responseCode = "404", description = "해당 User의 UserStatus를 찾을 수 없음",

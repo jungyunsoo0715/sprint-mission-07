@@ -27,6 +27,10 @@ public interface ChannelApi {
             @ApiResponse(
                     responseCode = "201", description = "Public Channel이 성공적으로 생성됨",
                     content = @Content(schema = @Schema(implementation = ChannelDto.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400", description = "요청 검증 실패(`BAD_REQUEST`). `details`에 필드별 오류 메시지 목록을 반환함",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             )
     })
     ResponseEntity<ChannelDto> create(
@@ -38,6 +42,10 @@ public interface ChannelApi {
             @ApiResponse(
                     responseCode = "201", description = "Private Channel이 성공적으로 생성됨",
                     content = @Content(schema = @Schema(implementation = ChannelDto.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400", description = "요청 검증 실패(`BAD_REQUEST`). `details`에 필드별 오류 메시지 목록을 반환함",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             )
     })
     ResponseEntity<ChannelDto> create(
@@ -55,7 +63,9 @@ public interface ChannelApi {
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             ),
             @ApiResponse(
-                    responseCode = "400", description = "Private Channel은 수정할 수 없음",
+                    responseCode = "400",
+                    description = "비공개 채널 수정 불가(`PRIVATE_CHANNEL_UPDATE`) 또는 요청 검증 실패(`BAD_REQUEST`). "
+                            + "검증 실패 시 `details`에 필드별 오류 메시지 목록을 반환함",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             )
     })

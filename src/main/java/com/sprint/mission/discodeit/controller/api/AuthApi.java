@@ -22,7 +22,9 @@ public interface AuthApi {
                     content = @Content(schema = @Schema(implementation = UserDto.class))
             ),
             @ApiResponse(
-                    responseCode = "400", description = "아이디 또는 비밀번호 불일치",
+                    responseCode = "400",
+                    description = "아이디 또는 비밀번호 불일치(`INVALID_CREDENTIALS`) 또는 요청 검증 실패(`BAD_REQUEST`). "
+                            + "검증 실패 시 `details`에 필드별 오류 메시지 목록을 반환함",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             )
     })
