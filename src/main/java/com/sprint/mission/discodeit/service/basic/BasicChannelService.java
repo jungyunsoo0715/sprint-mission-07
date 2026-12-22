@@ -7,6 +7,8 @@ import com.sprint.mission.discodeit.dto.request.PublicChannelUpdateRequest;
 import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.ChannelType;
 import com.sprint.mission.discodeit.entity.ReadStatus;
+import com.sprint.mission.discodeit.exception.channel.ChannelNotFoundException;
+import com.sprint.mission.discodeit.exception.channel.PrivateChannelUpdateException;
 import com.sprint.mission.discodeit.mapper.ChannelMapper;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
 import com.sprint.mission.discodeit.repository.MessageRepository;
@@ -14,7 +16,6 @@ import com.sprint.mission.discodeit.repository.ReadStatusRepository;
 import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.service.ChannelService;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -67,7 +68,7 @@ public class BasicChannelService implements ChannelService {
         return channelRepository.findById(channelId)
                 .map(channelMapper::toDto)
                 .orElseThrow(
-                        () -> new NoSuchElementException("Channel with id " + channelId + " not found"));
+                        () -> new ChannelNotFoundException(channelId));
     }
 
     @Transactional(readOnly = true)
@@ -94,12 +95,12 @@ public class BasicChannelService implements ChannelService {
                 .orElseThrow(
                         () -> {
                             log.info("채널 수정 거절: 존재하지 않는 채널 - channelId={}", channelId);
-                            return new NoSuchElementException("Channel with id " + channelId + " not found");
+                            return new ChannelNotFoundException(channelId);
                         }
                 );
         if (channel.getType().equals(ChannelType.PRIVATE)) {
             log.info("채널 수정 거절: 프라이빗 채널은 수정 불가능 - channelId={}", channelId);
-            throw new IllegalArgumentException("Private channel cannot be updated");
+            throw new PrivateChannelUpdateException(channelId);
         }
         channel.update(newName, newDescription);
         log.info("퍼블릭 채널 수정 완료 - channelId={}", channelId);
@@ -113,7 +114,7 @@ public class BasicChannelService implements ChannelService {
 
         if (!channelRepository.existsById(channelId)) {
             log.info("채널 삭제 거절: 존재하지 않는 채널 - channelId={}", channelId);
-            throw new NoSuchElementException("Channel with id " + channelId + " not found");
+            throw new ChannelNotFoundException(channelId);
         }
 
         messageRepository.deleteAllByChannelId(channelId);
