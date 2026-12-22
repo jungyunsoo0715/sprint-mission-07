@@ -6,6 +6,7 @@ import com.sprint.mission.discodeit.dto.request.PrivateChannelCreateRequest;
 import com.sprint.mission.discodeit.dto.request.PublicChannelCreateRequest;
 import com.sprint.mission.discodeit.dto.request.PublicChannelUpdateRequest;
 import com.sprint.mission.discodeit.service.ChannelService;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +32,7 @@ public class ChannelController implements ChannelApi {
     private final ChannelService channelService;
 
     @PostMapping(path = "public")
-    public ResponseEntity<ChannelDto> create(@RequestBody PublicChannelCreateRequest request) {
+    public ResponseEntity<ChannelDto> create(@Valid @RequestBody PublicChannelCreateRequest request) {
         log.debug("퍼블릭 채널 생성 요청 수신");
         ChannelDto createdChannel = channelService.create(request);
         log.debug("퍼블릭 채널 생성 응답 준비 - channelId={}, status=201", createdChannel.id());
@@ -41,7 +42,7 @@ public class ChannelController implements ChannelApi {
     }
 
     @PostMapping(path = "private")
-    public ResponseEntity<ChannelDto> create(@RequestBody PrivateChannelCreateRequest request) {
+    public ResponseEntity<ChannelDto> create(@Valid @RequestBody PrivateChannelCreateRequest request) {
         log.debug("프라이빗 채널 생성 요청 수신");
         ChannelDto createdChannel = channelService.create(request);
         log.debug("프라이빗 채널 생성 응답 준비 - channelId={}, status=201", createdChannel.id());
@@ -52,7 +53,7 @@ public class ChannelController implements ChannelApi {
 
     @PatchMapping(path = "{channelId}")
     public ResponseEntity<ChannelDto> update(@PathVariable("channelId") UUID channelId,
-            @RequestBody PublicChannelUpdateRequest request) {
+            @Valid @RequestBody PublicChannelUpdateRequest request) {
         log.debug("채널 수정 요청 수신 - channelId={}", channelId);
         ChannelDto updatedChannel = channelService.update(channelId, request);
         log.debug("퍼블릭 채널 수정 응답 준비 - channelId={}, status=200", channelId);

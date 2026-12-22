@@ -8,6 +8,7 @@ import com.sprint.mission.discodeit.dto.request.MessageUpdateRequest;
 import com.sprint.mission.discodeit.dto.response.PageResponse;
 import com.sprint.mission.discodeit.service.MessageService;
 import com.sprint.mission.discodeit.exception.storage.StorageIOException;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -22,8 +23,11 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.Validator;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,6 +37,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 @RequiredArgsConstructor
 @RestController
@@ -42,9 +47,20 @@ public class MessageController implements MessageApi {
 
     private final MessageService messageService;
 
+    // 파일만 보내는 경우에는 빈 본문을 허용하고, 그 외에는 본문 오류도 DTO 오류와 함께 반환한다.
+    @InitBinder("messageCreateRequest")
+    void validateMessageContent(WebDataBinder binder, MultipartHttpServletRequest request) {
+        binder.addValidators(Validator.forType(MessageCreateRequest.class, (message, errors) -> {
+            if (message.content() != null && message.content().isBlank()
+                    && request.getFiles("attachments").stream().allMatch(MultipartFile::isEmpty)) {
+                errors.rejectValue("content", "emptyMessage", "메시지 내용을 입력하거나 파일을 첨부해 주세요.");
+            }
+        }));
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<MessageDto> create(
-            @RequestPart("messageCreateRequest") MessageCreateRequest messageCreateRequest,
+            @Valid @RequestPart("messageCreateRequest") MessageCreateRequest messageCreateRequest,
             @RequestPart(value = "attachments", required = false) List<MultipartFile> attachments
     ) {
         log.debug("메시지 생성 요청 수신");
@@ -72,7 +88,7 @@ public class MessageController implements MessageApi {
 
     @PatchMapping(path = "{messageId}")
     public ResponseEntity<MessageDto> update(@PathVariable("messageId") UUID messageId,
-            @RequestBody MessageUpdateRequest request) {
+            @Valid @RequestBody MessageUpdateRequest request) {
         log.debug("메시지 수정 요청 수신 - messageId={}", messageId);
         MessageDto updatedMessage = messageService.update(messageId, request);
         log.debug("메시지 수정 응답 준비 - messageId={}, status=200", messageId);

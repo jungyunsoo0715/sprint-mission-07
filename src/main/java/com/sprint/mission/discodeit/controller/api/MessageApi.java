@@ -30,6 +30,10 @@ public interface MessageApi {
                     content = @Content(schema = @Schema(implementation = MessageDto.class))
             ),
             @ApiResponse(
+                    responseCode = "400", description = "요청 검증 실패(`BAD_REQUEST`). `details`에 필드별 오류 메시지 목록을 반환함",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+            ),
+            @ApiResponse(
                     responseCode = "404", description = "Channel 또는 User를 찾을 수 없음",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             ),
@@ -50,6 +54,10 @@ public interface MessageApi {
             @ApiResponse(
                     responseCode = "200", description = "Message가 성공적으로 수정됨",
                     content = @Content(schema = @Schema(implementation = MessageDto.class))
+            ),
+            @ApiResponse(
+                    responseCode = "400", description = "요청 검증 실패(`BAD_REQUEST`). `details`에 필드별 오류 메시지 목록을 반환함",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             ),
             @ApiResponse(
                     responseCode = "404", description = "Message를 찾을 수 없음",
