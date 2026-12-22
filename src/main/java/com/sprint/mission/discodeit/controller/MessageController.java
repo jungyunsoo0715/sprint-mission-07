@@ -7,6 +7,7 @@ import com.sprint.mission.discodeit.dto.request.MessageCreateRequest;
 import com.sprint.mission.discodeit.dto.request.MessageUpdateRequest;
 import com.sprint.mission.discodeit.dto.response.PageResponse;
 import com.sprint.mission.discodeit.service.MessageService;
+import com.sprint.mission.discodeit.exception.storage.StorageIOException;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -57,7 +58,7 @@ public class MessageController implements MessageApi {
                                         file.getBytes()
                                 );
                             } catch (IOException e) {
-                                throw new RuntimeException(e);
+                                throw new StorageIOException(e);
                             }
                         })
                         .toList())

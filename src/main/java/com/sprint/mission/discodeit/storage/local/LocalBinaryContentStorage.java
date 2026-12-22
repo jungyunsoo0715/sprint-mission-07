@@ -3,12 +3,14 @@ package com.sprint.mission.discodeit.storage.local;
 import com.sprint.mission.discodeit.dto.data.BinaryContentDto;
 import com.sprint.mission.discodeit.storage.BinaryContentStorage;
 import jakarta.annotation.PostConstruct;
+import com.sprint.mission.discodeit.exception.storage.StorageFileAlreadyExistsException;
+import com.sprint.mission.discodeit.exception.storage.StorageFileNotFoundException;
+import com.sprint.mission.discodeit.exception.storage.StorageIOException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 
 import lombok.extern.slf4j.Slf4j;
@@ -42,8 +44,8 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
             } catch (IOException e) {
                 // 예외가 발생했을 때, 예외의 종류, 원인, 발생 위치, 메소드 호출 경로를 출력하는 메소드
                 // e.printStackTrace(); 로그가 같거나 더 좋은 기능을 대신할 수 있다.
-                log.error("파일 저장 디렉터리 생성 실패", e);
-                throw new RuntimeException(e);
+                log.error("파일 저장 디렉터리 생성 실패 - 원인={}", e.getClass().getSimpleName());
+                throw new StorageIOException(e);
             }
         }
     }
@@ -52,13 +54,12 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
         Path filePath = resolvePath(binaryContentId);
         if (Files.exists(filePath)) {
             log.warn("파일 생성 거절: 파일이 이미 존재합니다 - binaryContentId={}", binaryContentId);
-            throw new IllegalArgumentException("File with key " + binaryContentId + " already exists");
+            throw new StorageFileAlreadyExistsException(binaryContentId);
         }
         try (OutputStream outputStream = Files.newOutputStream(filePath)) {
             outputStream.write(bytes);
         } catch (IOException e) {
-            log.error("파일 저장 실패 - binaryContentId={}", binaryContentId, e);
-            throw new RuntimeException(e);
+            throw new StorageIOException(e);
         }
         return binaryContentId;
     }
@@ -67,14 +68,13 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
         Path filePath = resolvePath(binaryContentId);
         if (Files.notExists(filePath)) {
             log.warn("파일 조회 거절: 파일이 존재하지 않습니다 - binaryContentId={}", binaryContentId);
-            throw new NoSuchElementException("File with key " + binaryContentId + " does not exist");
+            throw new StorageFileNotFoundException(binaryContentId);
         }
         try {
             return Files.newInputStream(filePath);
         } catch (IOException e) {
             // e.printStackTrace();
-            log.error("파일 열기 실패 - binaryContentId={}", binaryContentId, e);
-            throw new RuntimeException(e);
+            throw new StorageIOException(e);
         }
     }
 
