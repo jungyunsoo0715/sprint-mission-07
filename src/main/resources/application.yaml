@@ -22,6 +22,14 @@ spring:
         #        default_batch_fetch_size: 100
         open-in-view: false
 
+management:
+    endpoints:
+        web:
+            exposure:
+                include: health,info,metrics,loggers
+    endpoint:
+        loggers:
+            access: read-only
 
 logging:
     level:
