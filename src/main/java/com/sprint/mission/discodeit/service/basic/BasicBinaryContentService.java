@@ -3,12 +3,12 @@ package com.sprint.mission.discodeit.service.basic;
 import com.sprint.mission.discodeit.dto.data.BinaryContentDto;
 import com.sprint.mission.discodeit.dto.request.BinaryContentCreateRequest;
 import com.sprint.mission.discodeit.entity.BinaryContent;
+import com.sprint.mission.discodeit.exception.binarycontent.BinaryContentNotFoundException;
 import com.sprint.mission.discodeit.mapper.BinaryContentMapper;
 import com.sprint.mission.discodeit.repository.BinaryContentRepository;
 import com.sprint.mission.discodeit.service.BinaryContentService;
 import com.sprint.mission.discodeit.storage.BinaryContentStorage;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,8 +51,7 @@ public class BasicBinaryContentService implements BinaryContentService {
                 .map(binaryContentMapper::toDto)
                 .orElseThrow(() -> {
                     log.info("파일 메타데이터 조회 거절: 존재하지 않는 파일 메타데이터 - binaryContentId={}", binaryContentId);
-                    return new NoSuchElementException(
-                            "BinaryContent with id " + binaryContentId + " not found");
+                    return new BinaryContentNotFoundException(binaryContentId);
                 });
     }
 
@@ -69,7 +68,7 @@ public class BasicBinaryContentService implements BinaryContentService {
         log.debug("파일 메타데이터 삭제 메서드 진입");
         if (!binaryContentRepository.existsById(binaryContentId)) {
             log.info("파일 메타데이터 삭제 거절: 존재하지 않는 파일 메타데이터 - binaryContentId={}", binaryContentId);
-            throw new NoSuchElementException("BinaryContent with id " + binaryContentId + " not found");
+            throw new BinaryContentNotFoundException(binaryContentId);
         }
         binaryContentRepository.deleteById(binaryContentId);
         log.info("파일 메타데이터 삭제 완료 - binaryContentId={}", binaryContentId);

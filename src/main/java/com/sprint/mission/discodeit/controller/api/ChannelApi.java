@@ -5,11 +5,11 @@ import com.sprint.mission.discodeit.dto.request.PrivateChannelCreateRequest;
 import com.sprint.mission.discodeit.dto.request.PublicChannelCreateRequest;
 import com.sprint.mission.discodeit.dto.request.PublicChannelUpdateRequest;
 import com.sprint.mission.discodeit.dto.data.ChannelDto;
+import com.sprint.mission.discodeit.exception.ErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -52,11 +52,11 @@ public interface ChannelApi {
             ),
             @ApiResponse(
                     responseCode = "404", description = "Channel을 찾을 수 없음",
-                    content = @Content(examples = @ExampleObject(value = "Channel with id {channelId} not found"))
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             ),
             @ApiResponse(
                     responseCode = "400", description = "Private Channel은 수정할 수 없음",
-                    content = @Content(examples = @ExampleObject(value = "Private channel cannot be updated"))
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             )
     })
     ResponseEntity<ChannelDto> update(
@@ -71,7 +71,7 @@ public interface ChannelApi {
             ),
             @ApiResponse(
                     responseCode = "404", description = "Channel을 찾을 수 없음",
-                    content = @Content(examples = @ExampleObject(value = "Channel with id {channelId} not found"))
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             )
     })
     ResponseEntity<Void> delete(

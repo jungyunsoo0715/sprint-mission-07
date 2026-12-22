@@ -9,6 +9,7 @@ import com.sprint.mission.discodeit.dto.request.UserStatusUpdateRequest;
 import com.sprint.mission.discodeit.dto.request.UserUpdateRequest;
 import com.sprint.mission.discodeit.service.UserService;
 import com.sprint.mission.discodeit.service.UserStatusService;
+import com.sprint.mission.discodeit.exception.storage.StorageIOException;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -125,7 +126,7 @@ public class UserController implements UserApi {
                 );
                 return Optional.of(binaryContentCreateRequest);
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                throw new StorageIOException(e);
             }
         }
     }

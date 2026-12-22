@@ -1,11 +1,11 @@
 package com.sprint.mission.discodeit.controller.api;
 
 import com.sprint.mission.discodeit.dto.data.BinaryContentDto;
+import com.sprint.mission.discodeit.exception.ErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -27,7 +27,7 @@ public interface BinaryContentApi {
             ),
             @ApiResponse(
                     responseCode = "404", description = "첨부 파일을 찾을 수 없음",
-                    content = @Content(examples = @ExampleObject(value = "BinaryContent with id {binaryContentId} not found"))
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             )
     })
     ResponseEntity<BinaryContentDto> find(
@@ -50,9 +50,17 @@ public interface BinaryContentApi {
             @ApiResponse(
                     responseCode = "200", description = "파일 다운로드 성공",
                     content = @Content(schema = @Schema(implementation = Resource.class))
+            ),
+            @ApiResponse(
+                    responseCode = "404", description = "파일 정보 또는 저장된 파일을 찾을 수 없음",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "500", description = "저장된 파일 열기 실패",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             )
     })
     ResponseEntity<?> download(
             @Parameter(description = "다운로드할 파일 ID") UUID binaryContentId
     );
-} 
+}
