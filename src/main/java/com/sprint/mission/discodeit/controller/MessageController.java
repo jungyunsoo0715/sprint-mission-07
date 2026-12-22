@@ -7,11 +7,15 @@ import com.sprint.mission.discodeit.dto.request.MessageCreateRequest;
 import com.sprint.mission.discodeit.dto.request.MessageUpdateRequest;
 import com.sprint.mission.discodeit.dto.response.PageResponse;
 import com.sprint.mission.discodeit.service.MessageService;
+import com.sprint.mission.discodeit.exception.DiscodeitException;
+import com.sprint.mission.discodeit.exception.ErrorCode;
 import com.sprint.mission.discodeit.exception.storage.StorageIOException;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -44,10 +48,17 @@ public class MessageController implements MessageApi {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<MessageDto> create(
-            @RequestPart("messageCreateRequest") MessageCreateRequest messageCreateRequest,
+            @Valid @RequestPart("messageCreateRequest") MessageCreateRequest messageCreateRequest,
             @RequestPart(value = "attachments", required = false) List<MultipartFile> attachments
     ) {
         log.debug("메시지 생성 요청 수신");
+        // 파일만 전송하는 경우 클라이언트가 본문을 빈 문자열로 보낸다.
+        if (messageCreateRequest.content().isBlank()
+                && (attachments == null || attachments.stream().allMatch(MultipartFile::isEmpty))) {
+            throw new DiscodeitException(ErrorCode.BAD_REQUEST,
+                Map.of("content", List.of("메시지 내용을 입력하거나 파일을 첨부해 주세요.")));
+        }
+
         List<BinaryContentCreateRequest> attachmentRequests = Optional.ofNullable(attachments)
                 .map(files -> files.stream()
                         .map(file -> {
@@ -72,7 +83,7 @@ public class MessageController implements MessageApi {
 
     @PatchMapping(path = "{messageId}")
     public ResponseEntity<MessageDto> update(@PathVariable("messageId") UUID messageId,
-            @RequestBody MessageUpdateRequest request) {
+            @Valid @RequestBody MessageUpdateRequest request) {
         log.debug("메시지 수정 요청 수신 - messageId={}", messageId);
         MessageDto updatedMessage = messageService.update(messageId, request);
         log.debug("메시지 수정 응답 준비 - messageId={}, status=200", messageId);
