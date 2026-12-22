@@ -4,10 +4,10 @@ import com.sprint.mission.discodeit.dto.data.MessageDto;
 import com.sprint.mission.discodeit.dto.request.MessageCreateRequest;
 import com.sprint.mission.discodeit.dto.request.MessageUpdateRequest;
 import com.sprint.mission.discodeit.dto.response.PageResponse;
+import com.sprint.mission.discodeit.exception.ErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -31,7 +31,7 @@ public interface MessageApi {
             ),
             @ApiResponse(
                     responseCode = "404", description = "Channel 또는 User를 찾을 수 없음",
-                    content = @Content(examples = @ExampleObject(value = "Channel | Author with id {channelId | authorId} not found"))
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             ),
     })
     ResponseEntity<MessageDto> create(
@@ -53,7 +53,7 @@ public interface MessageApi {
             ),
             @ApiResponse(
                     responseCode = "404", description = "Message를 찾을 수 없음",
-                    content = @Content(examples = @ExampleObject(value = "Message with id {messageId} not found"))
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             ),
     })
     ResponseEntity<MessageDto> update(
@@ -68,7 +68,7 @@ public interface MessageApi {
             ),
             @ApiResponse(
                     responseCode = "404", description = "Message를 찾을 수 없음",
-                    content = @Content(examples = @ExampleObject(value = "Message with id {messageId} not found"))
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             ),
     })
     ResponseEntity<Void> delete(
