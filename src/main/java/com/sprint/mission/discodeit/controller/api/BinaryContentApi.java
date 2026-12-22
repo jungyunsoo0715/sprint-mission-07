@@ -50,9 +50,17 @@ public interface BinaryContentApi {
             @ApiResponse(
                     responseCode = "200", description = "파일 다운로드 성공",
                     content = @Content(schema = @Schema(implementation = Resource.class))
+            ),
+            @ApiResponse(
+                    responseCode = "404", description = "파일 정보 또는 저장된 파일을 찾을 수 없음",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "500", description = "저장된 파일 열기 실패",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             )
     })
     ResponseEntity<?> download(
             @Parameter(description = "다운로드할 파일 ID") UUID binaryContentId
     );
-} 
+}

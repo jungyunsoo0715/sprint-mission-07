@@ -23,15 +23,11 @@ public interface ReadStatusApi {
     @Operation(summary = "Message 읽음 상태 생성")
     @ApiResponses(value = {
             @ApiResponse(
-                    responseCode = "201", description = "Message 읽음 상태가 성공적으로 생성됨",
+                    responseCode = "201", description = "읽음 상태를 생성하거나 기존 읽음 상태를 반환함",
                     content = @Content(schema = @Schema(implementation = ReadStatusDto.class))
             ),
             @ApiResponse(
                     responseCode = "404", description = "Channel 또는 User를 찾을 수 없음",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
-            ),
-            @ApiResponse(
-                    responseCode = "400", description = "이미 읽음 상태가 존재함",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
             )
     })
@@ -65,4 +61,4 @@ public interface ReadStatusApi {
     ResponseEntity<List<ReadStatusDto>> findAllByUserId(
             @Parameter(description = "조회할 User ID") UUID userId
     );
-} 
+}
