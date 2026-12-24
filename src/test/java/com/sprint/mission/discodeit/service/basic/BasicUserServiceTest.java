@@ -2,6 +2,7 @@ package com.sprint.mission.discodeit.service.basic;
 
 import com.sprint.mission.discodeit.dto.request.UserCreateRequest;
 import com.sprint.mission.discodeit.dto.request.UserUpdateRequest;
+import com.sprint.mission.discodeit.entity.BinaryContent;
 import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.exception.user.UserAlreadyExistsException;
 import com.sprint.mission.discodeit.exception.user.UserNotFoundException;
@@ -82,7 +83,8 @@ class BasicUserServiceTest {
         assertThat(capturedUser.getPassword()).isEqualTo(password);
         assertThat(capturedUser.getProfile()).isNull();
         assertThat(capturedUser.getStatus()).isNotNull();
-
+        assertThat(capturedUser.getStatus().getUser()).isSameAs(capturedUser);
+        assertThat(capturedUser.getStatus().getLastActiveAt()).isNotNull();
     }
 
     @Test
@@ -93,7 +95,7 @@ class BasicUserServiceTest {
         String password = "Password123!";
 
         UserCreateRequest request = new UserCreateRequest(username, email, password);
-        // 이메일이 중복되면 즉시 예외가 발생하니까 사용자 이름 검사까지 도달하지 않는ㄴ다
+        // 이메일이 중복되면 즉시 예외가 발생하니까 사용자 이름 검사까지 도달하지 않는다.
         // Mockito는 테스트 종료 시 설정해 놓고 사용하지 않은 Stubbing을 발견하면 예외를 발생시킴
         // given(userRepository.existsByUsername(username)).willReturn(false);
         given(userRepository.existsByEmail(email)).willReturn(true);
@@ -108,8 +110,9 @@ class BasicUserServiceTest {
     @Test
     void updateSuccess() {
         // given - 준비
-        User user = new User("oldUsername", "old@email.com", "oldPassword", null);
-        // 사용자 ID는 JPA가 엔티티를 생성할 때 만들기 때문에 ID를 직접 만들어주어야합니다.
+        BinaryContent profile = new BinaryContent("profile.png", 100L, "image/png");
+        User user = new User("oldUsername", "old@email.com", "oldPassword", profile);
+        // JPA를 통해 저장하지 않으므로 조회에 사용할 ID를 직접 준비한다.
         UUID userId = UUID.randomUUID();
 
         String newUsername = "newUsername";
@@ -129,12 +132,13 @@ class BasicUserServiceTest {
         assertThat(user.getUsername()).isEqualTo(newUsername);
         assertThat(user.getEmail()).isEqualTo(newEmail);
         assertThat(user.getPassword()).isEqualTo(newPassword);
+        assertThat(user.getProfile()).isSameAs(profile);
     }
 
     @Test
     void updateFailWhenUserNotFound() {
         // given - 준비
-        // 사용자 ID는 JPA가 엔티티를 생성할 때 만들기 때문에 ID를 직접 만들어주어야합니다.
+        // JPA를 통해 저장하지 않으므로 조회에 사용할 ID를 직접 준비한다.
         UUID userId = UUID.randomUUID();
 
         String newUsername = "newUsername";
@@ -187,6 +191,6 @@ class BasicUserServiceTest {
         assertThatThrownBy(() -> userService.delete(userId))
                 .isInstanceOf(UserNotFoundException.class); // 발생한 예외가 기대한 타입인지 검증한다.
 
-        then(userRepository).should(never()).deleteById(userId);
+        then(userRepository).should(never()).deleteById(any());
     }
 }
