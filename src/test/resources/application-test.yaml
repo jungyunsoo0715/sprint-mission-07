@@ -1,6 +1,7 @@
 spring:
     datasource:
-        url: jdbc:h2:mem:discodeit;MODE=PostgreSQL
+        # 슬라이스와 전체 컨텍스트가 서로의 테이블을 초기화하지 않도록 DB 이름을 분리한다.
+        url: jdbc:h2:mem:${spring.datasource.name:discodeit};MODE=PostgreSQL
         driver-class-name: org.h2.Driver
         username: sa
         password: ""
@@ -15,6 +16,11 @@ spring:
     jpa:
         hibernate:
             ddl-auto: create-drop
+
+discodeit:
+    storage:
+        local:
+            root-path: build/tmp/discodeit-test/storage
 
 logging:
     level:
